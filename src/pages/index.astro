@@ -1,33 +1,241 @@
 ---
 import Base from '../layouts/Base.astro';
-import { categories, toolsByCategory } from '../data/tools';
+import { refGroups, tools, toolsByCategory, toolsByGroup, getTool } from '../data/tools';
 
 const base = import.meta.env.BASE_URL || '/';
+const refsCount = toolsByCategory('references').length;
+const calcCount = toolsByCategory('calculators').length;
+
+const featured = ['gcs', 'drug-dose', 'map', 'bmi', 'unit-converter', 'quiz']
+  .map((slug) => getTool(slug))
+  .filter((t): t is NonNullable<typeof t> => Boolean(t));
 ---
 
-<Base title="MedKit" description="40+ free, fast, privacy-first medical calculators and references. Everything runs locally in your browser.">
-  <section class="hero">
-    <span class="pill" data-i18n="hero.pill">⚕️ Free · Private · Runs in your browser</span>
-    <h1><span data-i18n="hero.title1">All the Medical Tools.</span><br /><span data-i18n="hero.title2">Built for Clinicians &amp; Students.</span></h1>
-    <p data-i18n="hero.subtitle">Calculators, references and study aids — BMI, GCS, APGAR, drug dosing, CPR protocols and more. Nothing is uploaded; every tool runs 100% on your device.</p>
+<Base title="คู่มือ EMT ภาคสนาม" description="คู่มือ EMT ภาคสนาม เครื่องคำนวณข้างเตียง และแบบทดสอบ 42 หน้า ทำงานในเบราว์เซอร์ทั้งหมด ไม่ต้องสมัคร ไม่มีข้อมูลออกจากเครื่อง">
+  <section class="home-hero">
+    <div class="home-hero-copy">
+      <span class="home-eyebrow"><i></i><span data-i18n="home.eyebrow">EMT field reference · 2025 protocols</span></span>
+      <h1>
+        <span data-i18n="home.h1a">The protocol you need,</span><br />
+        <em data-i18n="home.h1b">when the patient</em><br />
+        <em data-i18n="home.h1c">can't wait.</em>
+      </h1>
+      <p class="home-lede" data-i18n="home.lede">
+        The protocols, bedside calculators and study aids an EMT actually reaches for. CPR, bleeding control, drug dosing and more, all running in your browser. No account, nothing uploaded.
+      </p>
+      <div class="home-cta">
+        <a class="btn-lg btn-alert" href={`${base}refs/cpr-adult/`}>
+          <span data-i18n="home.cta.cpr">Open adult CPR</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
+        </a>
+        <button class="btn-lg btn-line" type="button" onclick="document.getElementById('searchTrigger').click()">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13 13l4 4" /></svg>
+          <span data-i18n="home.cta.search">Search all tools</span>
+          <kbd>⌘K</kbd>
+        </button>
+      </div>
+      <ul class="home-meta">
+        <li data-i18n="home.meta.1">No sign-up</li>
+        <li data-i18n="home.meta.2">Works offline after first load</li>
+        <li data-i18n="home.meta.3">Built from real study notes</li>
+      </ul>
+    </div>
+
+    <div class="demo" aria-hidden="true">
+      <div class="demo-ecg">
+        <svg viewBox="0 0 520 64" preserveAspectRatio="none">
+          <path class="ecg-base" d="M0 34h64l8-1 6-16 7 40 8-23 6 0h46l8-1 6-14 7 36 8-21 6 0h52l8-1 6-16 7 40 8-23 6 0h50l8-1 6-14 7 36 8-21 6 0h60" />
+          <path class="ecg-trace" d="M0 34h64l8-1 6-16 7 40 8-23 6 0h46l8-1 6-14 7 36 8-21 6 0h52l8-1 6-16 7 40 8-23 6 0h50l8-1 6-14 7 36 8-21 6 0h60" />
+        </svg>
+        <span class="demo-status"><i></i>NSR · 78</span>
+        <span class="demo-label">LEAD II</span>
+      </div>
+      <div class="demo-bar">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13 13l4 4" /></svg>
+        <span class="demo-q">CPR</span>
+        <kbd>⌘K</kbd>
+      </div>
+      <ul class="demo-results">
+        <li>
+          <span class="demo-ico">❤️</span>
+          <span class="demo-name">CPR — Adult</span>
+          <span class="demo-tag">Reference</span>
+        </li>
+        <li>
+          <span class="demo-ico">⚡</span>
+          <span class="demo-name">AED Usage</span>
+          <span class="demo-tag">Reference</span>
+        </li>
+        <li>
+          <span class="demo-ico">🚑</span>
+          <span class="demo-name">STOP THE BLEED</span>
+          <span class="demo-tag">Reference</span>
+        </li>
+      </ul>
+      <div class="demo-foot">
+        <span>↑ ↓ to move</span>
+        <span>Enter to open</span>
+      </div>
+    </div>
   </section>
 
-  {categories.map((c) => (
-    <section class="cat" id={c.id}>
-      <div class="cat-head">
-        <span class="emoji">{c.emoji}</span>
-        <h2 data-i18n={`cat.${c.id}.title`}>{c.title}</h2>
+  <section class="home-em" aria-labelledby="em-title">
+    <div class="home-em-head">
+      <h2 id="em-title"><span class="live-dot"></span><span data-i18n="home.em.title">Right now</span></h2>
+      <p data-i18n="home.em.sub">The three protocols opened most in the field</p>
+    </div>
+    <div class="home-em-grid">
+      <a class="em-card" href={`${base}refs/cpr-adult/`}>
+        <span class="em-ico">❤️</span>
+        <span class="em-body">
+          <strong data-i18n="home.em.cpr.title">Adult CPR</strong>
+          <span data-i18n="home.em.cpr.desc">Push 100–120/min, 5–6 cm deep, 30:2</span>
+        </span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
+      </a>
+      <a class="em-card" href={`${base}refs/aed/`}>
+        <span class="em-ico">⚡</span>
+        <span class="em-body">
+          <strong data-i18n="home.em.aed.title">AED</strong>
+          <span data-i18n="home.em.aed.desc">Power on, follow the voice, clear before shock</span>
+        </span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
+      </a>
+      <a class="em-card" href={`${base}refs/stop-the-bleed/`}>
+        <span class="em-ico">🩸</span>
+        <span class="em-body">
+          <strong data-i18n="home.em.bleed.title">Stop the bleed</strong>
+          <span data-i18n="home.em.bleed.desc">Direct pressure, tourniquet 5–8 cm above, note the time</span>
+        </span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
+      </a>
+      <a class="em-card em-call" href="tel:1669">
+        <span class="em-ico">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 5a2 2 0 012-2z" /></svg>
+        </span>
+        <span class="em-body">
+          <strong>1669</strong>
+          <span data-i18n="home.em.call">National emergency medical line</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section class="home-stats" aria-label="Library size">
+    <div class="stat">
+      <span class="stat-num">{tools.length}</span>
+      <span class="stat-lbl" data-i18n="home.stat.pages">pages</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">{refsCount}</span>
+      <span class="stat-lbl" data-i18n="home.stat.refs">protocols &amp; references</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">{calcCount}</span>
+      <span class="stat-lbl" data-i18n="home.stat.calc">bedside calculators</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">0</span>
+      <span class="stat-lbl" data-i18n="home.stat.upload">bytes uploaded</span>
+    </div>
+  </section>
+
+  <section class="home-section" id="tools">
+    <div class="home-sec-head">
+      <div>
+        <span class="home-kicker" data-i18n="home.tools.kicker">Calculators</span>
+        <h2 data-i18n="home.tools.title">Numbers you need at the bedside</h2>
       </div>
-      <p class="cat-desc" data-i18n={`cat.${c.id}.desc`}>{c.description}</p>
-      <div class="grid">
-        {toolsByCategory(c.id).map((t) => (
-          <a class="card" href={`${base}${t.path}/`}>
-            <span class="ico">{t.emoji}</span>
-            <h3>{t.title}</h3>
-            <p>{t.description}</p>
-          </a>
-        ))}
+      <p data-i18n="home.tools.sub">Type a value, get an answer. No loading, no upload.</p>
+    </div>
+    <div class="home-tools">
+      {featured.map((t) => (
+        <a class="tool-card" href={`${base}${t.path}/`}>
+          <span class="tool-ico">{t.emoji}</span>
+          <h3>{t.title}</h3>
+          <p>{t.description}</p>
+          <span class="tool-open">
+            <span data-i18n="home.open">Open</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="home-section" id="library">
+    <div class="home-sec-head">
+      <div>
+        <span class="home-kicker" data-i18n="home.lib.kicker">References</span>
+        <h2 data-i18n="home.lib.title">The whole field manual, in one place</h2>
       </div>
-    </section>
-  ))}
+      <p data-i18n="home.lib.sub">Grouped the way you assess a patient, from scene to handover.</p>
+    </div>
+    <div class="home-lib">
+      {refGroups.map((g) => {
+        const items = toolsByGroup(g.id);
+        return (
+          <div class="lib-card">
+            <div class="lib-head">
+              <span class="lib-emoji">{g.emoji}</span>
+              <h3 data-i18n={`group.${g.id}.title`}>{g.title}</h3>
+              <span class="lib-count">{items.length}</span>
+            </div>
+            <ul>
+              {items.map((t) => (
+                <li><a href={`${base}${t.path}/`}>{t.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="home-why">
+    <div class="why-item">
+      <span class="why-ico">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="M9 12l2 2 4-4" /></svg>
+      </span>
+      <h3 data-i18n="home.why1.title">Private by design</h3>
+      <p data-i18n="home.why1.desc">No accounts, no trackers, no patient data leaving the device. Everything is calculated in the browser.</p>
+    </div>
+    <div class="why-item">
+      <span class="why-ico">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h4" /></svg>
+      </span>
+      <h3 data-i18n="home.why2.title">Written from real notes</h3>
+      <p data-i18n="home.why2.desc">Each page is distilled from a working EMT study vault: rates, depths, doses and the reasons behind them.</p>
+    </div>
+    <div class="why-item">
+      <span class="why-ico">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" /></svg>
+      </span>
+      <h3 data-i18n="home.why3.title">Fast when it matters</h3>
+      <p data-i18n="home.why3.desc">Static pages, instant search with ⌘K, and a layout that stays readable on a phone in gloves.</p>
+    </div>
+  </section>
+
+  <section class="home-study">
+    <div>
+      <span class="home-kicker" data-i18n="home.study.kicker">Study</span>
+      <h2 data-i18n="home.study.title">Test yourself before the shift does</h2>
+      <p data-i18n="home.study.sub">Practice questions built from the same notes as the references, with instant explanations.</p>
+    </div>
+    <a class="btn-lg btn-line" href={`${base}tools/quiz/`}>
+      <span data-i18n="home.study.cta">Start the EMT quiz</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
+    </a>
+  </section>
+
+  <section class="home-final">
+    <div class="final-copy">
+      <h2 data-i18n="home.final.title">A reference is not a responder.</h2>
+      <p data-i18n="home.final.sub">If someone is unresponsive or bleeding heavily, call 1669 and start care. Use these pages alongside your training, not instead of it.</p>
+    </div>
+    <a class="btn-lg btn-alert" href="tel:1669">
+      <svg class="ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 5a2 2 0 012-2z" /></svg>
+      <span data-i18n="home.final.cta">Call 1669</span>
+    </a>
+  </section>
 </Base>

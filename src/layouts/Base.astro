@@ -31,6 +31,10 @@ const refSearch = tools
   .map((t) => ({ path: t.path, title: t.title, desc: t.description, emoji: t.emoji, cat: t.category, type: 'ref' }));
 
 const allSearch = [...toolSearch, ...refSearch];
+
+const bare = base.replace(/\/$/, '');
+const pathname = Astro.url.pathname.replace(/\/$/, '');
+const isHome = pathname === '' || pathname === bare || pathname === '/medkit';
 ---
 
 <!doctype html>
@@ -38,6 +42,7 @@ const allSearch = [...toolSearch, ...refSearch];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0c10" />
     <meta name="description" content={description} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <ViewTransitions />
@@ -79,21 +84,68 @@ const allSearch = [...toolSearch, ...refSearch];
     </script>
   </head>
   <body>
-    <div class="app">
+    <div class={`app${isHome ? ' home' : ''}`}>
       <header class="topbar">
         <a class="brand" href={base}>
-          <span class="logo">⚕️</span>
-          <span>MedKit<span class="sub" data-i18n="app.tagline"> medical tools</span></span>
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9.2 2.6h5.6v6.6h6.6v5.6h-6.6v6.6H9.2v-6.6H2.6V9.2h6.6z" /></svg>
+          </span>
+          <span class="brand-text">MedKit<span class="sub" data-i18n="app.tagline"> medical tools</span></span>
         </a>
-        <button class="search-btn" id="searchTrigger">
-          <span data-i18n="search.label">Search</span><kbd>⌘K</kbd>
-        </button>
-        <div class="header-controls">
-          <button class="icon-btn" id="fontDec" title="Smaller font" aria-label="Decrease font">A−</button>
-          <button class="icon-btn" id="fontInc" title="Larger font" aria-label="Increase font">A+</button>
-          <button class="icon-btn accent-btn" id="accentToggle" title="Change accent color" aria-label="Change accent color">🎨</button>
-          <button class="icon-btn" id="fontToggle" title="Change font family" aria-label="Change font family">🔤</button>
-          <button class="icon-btn" id="langToggle" title="ภาษา / Language" onclick="window.__toggleLang()">🇹🇭</button>
+
+        <details class="mobile-nav" id="mobileNav">
+          <summary class="icon-btn nav-trigger" aria-label="Menu">☰</summary>
+          <div class="nav-panel">
+            {categories.map((c) => (
+              <div class="nav-group">
+                <span class="nav-title" data-i18n={`cat.${c.id}.title`}>{c.title}</span>
+                {tools.filter((t) => t.category === c.id).map((t) => (
+                  <a class={`nav-link ${activeSlug === t.slug ? 'active' : ''}`} href={`${base}${t.path}/`}>
+                    <span class="ico">{t.emoji}</span>{t.title}
+                  </a>
+                ))}
+              </div>
+            ))}
+          </div>
+        </details>
+
+        <div class="topbar-right">
+          <button class="search-btn" id="searchTrigger" aria-label="Search">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13 13l4 4" /></svg>
+            <span class="lbl" data-i18n="search.label">Search</span>
+            <kbd>⌘K</kbd>
+          </button>
+
+          <a class="em-call-pill" href="tel:1669" title="1669 — national emergency medical line">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 5a2 2 0 012-2z" /></svg>
+            <span>1669</span>
+          </a>
+
+          <details class="settings" id="settingsMenu">
+            <summary class="icon-btn settings-trigger" aria-label="Display settings">Aa</summary>
+            <div class="settings-panel">
+              <div class="settings-row">
+                <span class="lbl" data-i18n="set.font">Text size</span>
+                <span class="settings-ctrl">
+                  <button class="icon-btn sm" id="fontDec" title="Smaller font" aria-label="Decrease font">A−</button>
+                  <button class="icon-btn sm" id="fontInc" title="Larger font" aria-label="Increase font">A+</button>
+                </span>
+              </div>
+              <div class="settings-row">
+                <span class="lbl" data-i18n="set.accent">Accent</span>
+                <button class="icon-btn sm" id="accentToggle" title="Change accent color" aria-label="Change accent color">🎨</button>
+              </div>
+              <div class="settings-row">
+                <span class="lbl" data-i18n="set.family">Typeface</span>
+                <button class="icon-btn sm" id="fontToggle" title="Change font family" aria-label="Change font family">🔤</button>
+              </div>
+              <div class="settings-row">
+                <span class="lbl" data-i18n="set.lang">Language</span>
+                <button class="icon-btn sm lang-btn" id="langToggle" title="ภาษา / Language" onclick="window.__toggleLang()">🇹🇭</button>
+              </div>
+            </div>
+          </details>
+
           <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
         </div>
       </header>
@@ -136,7 +188,7 @@ const allSearch = [...toolSearch, ...refSearch];
       </div>
 
       <footer class="footer">
-        <span data-i18n="footer.brand">⚕️ MedKit.dev</span>
+        <span class="foot-brand"><span class="logo-mini" aria-hidden="true">+</span> MedKit</span>
         <a href={`${base}about/`} data-i18n="footer.about">About</a>
         <a href={`${base}privacy/`} data-i18n="footer.privacy">Privacy</a>
         <a href={`${base}terms/`} data-i18n="footer.terms">Terms</a>
@@ -171,6 +223,17 @@ const allSearch = [...toolSearch, ...refSearch];
         document.documentElement.setAttribute('data-theme', next);
         try { localStorage.setItem('theme', next); } catch (e) {}
         syncThemeIcon();
+      });
+
+      // ---- Header popovers (settings + mobile menu) ----
+      const popovers = ['settingsMenu', 'mobileNav']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      document.addEventListener('click', (e) => {
+        popovers.forEach((d) => { if (d.open && !d.contains(e.target)) d.open = false; });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') popovers.forEach((d) => { d.open = false; });
       });
 
       // ---- Font size toggle ----
